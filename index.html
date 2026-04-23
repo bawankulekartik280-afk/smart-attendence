@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QRCheck - Smart Attendance</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcome-screen" class="screen active">
+        <div class="container">
+            <div class="welcome-content">
+                <div class="logo">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <h1>Smart Attendance System</h1>
+                <p>Fast & Secure QR-Based Attendance</p>
+                <div class="buttons">
+                    <button class="btn-primary large" onclick="showScreen('login-student')">
+                        <i class="fas fa-users"></i>
+                        Login as Student
+                    </button>
+                    <button class="btn-secondary large" onclick="showScreen('login-teacher')">
+                        <i class="fas fa-user-tie"></i>
+                        Login as Teacher
+                    </button>
+                </div>
+                <p class="powered">Powered by QRCheck</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen">
+        <div class="container">
+            <button class="back-btn" onclick="showScreen('welcome')">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <div class="login-form">
+                <h2 id="login-title">LOGIN</h2>
+                <form id="login-form">
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="text" id="email" placeholder="Email / Roll Number" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="btn-primary full">
+                        <span id="login-text">LOGIN</span>
+                        <div class="spinner" id="login-spinner"></div>
+                    </button>
+                </form>
+                <p class="signup-link">
+                    Don't have an account? 
+                    <span onclick="alert('Sign up coming soon!')">Sign Up</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Dashboard -->
+    <div id="teacher-dashboard" class="screen dashboard">
+        <header>
+            <h1><i class="fas fa-user-tie"></i> Teacher Panel</h1>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </header>
+        <div class="dashboard-grid">
+            <button class="dash-btn primary" onclick="showScreen('qr-generator')">
+                <i class="fas fa-qrcode"></i>
+                <span>Generate QR Code</span>
+            </button>
+            <button class="dash-btn secondary" onclick="showScreen('attendance-report')">
+                <i class="fas fa-chart-bar"></i>
+                <span>View Attendance</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="student-dashboard" class="screen dashboard">
+        <header>
+            <h1><i class="fas fa-user-graduate"></i> Student Panel</h1>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </header>
+        <div class="dashboard-grid">
+            <button class="dash-btn primary" onclick="showScreen('qr-scanner')">
+                <i class="fas fa-qrcode"></i>
+                <span>Scan QR Code</span>
+            </button>
+            <button class="dash-btn secondary" onclick="showScreen('attendance-report')">
+                <i class="fas fa-history"></i>
+                <span>View Attendance</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- QR Generator -->
+    <div id="qr-generator" class="screen">
+        <header>
+            <button class="back-btn" onclick="showScreen('teacher-dashboard')">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <h1>📱 Today's QR Code</h1>
+        </header>
+        <div class="qr-container">
+            <div class="qr-info">
+                <p>This QR code is valid for a limited time.</p>
+                <p>Students must scan to mark attendance.</p>
+            </div>
+            <div class="qr-box">
+                <canvas id="qr-canvas"></canvas>
+            </div>
+            <div class="timer">
+                <span>Refreshing in: <span id="timer">60</span>s ⏰</span>
+                <button class="btn-refresh" onclick="refreshQR()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Scanner -->
+    <div id="qr-scanner" class="screen">
+        <header>
+            <button class="back-btn" onclick="showScreen('student-dashboard')">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <h1>📷 Scan QR Code</h1>
+        </header>
+        <div class="scanner-container">
+            <div class="scanner-frame">
+                <video id="video" autoplay playsinline></video>
+                <canvas id="canvas" style="display:none;"></canvas>
+            </div>
+            <p>Align the QR code within the frame to scan.</p>
+            <div class="scanner-controls">
+                <button id="torch-btn" class="btn-control">
+                    <i class="fas fa-flashlight"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div id="success-screen" class="screen success">
+        <div class="success-content">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>Attendance Marked Successfully!</h2>
+            <div class="success-info">
+                <div class="info-item">
+                    <span>Date:</span>
+                    <span id="success-date"></span>
+                </div>
+                <div class="info-item">
+                    <span>Time:</span>
+                    <span id="success-time"></span>
+                </div>
+            </div>
+            <div class="success-buttons">
+                <button class="btn-primary" onclick="showScreen('student-dashboard')">View My Attendance</button>
+                <button class="btn-secondary" onclick="showScreen('qr-scanner')">Scan Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Screen -->
+    <div id="error-screen" class="screen error">
+        <div class="error-content">
+            <div class="error-icon">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="error-messages">
+                <p id="error-message">Invalid or Expired QR Code</p>
+                <p>You have already marked attendance today</p>
+            </div>
+            <button class="btn-primary" onclick="showScreen('qr-scanner')">Try Again</button>
+        </div>
+    </div>
+
+    <!-- Attendance Report -->
+    <div id="report-screen" class="screen">
+        <header>
+            <button class="back-btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <h1>📊 Attendance Record</h1>
+        </header>
+        <div class="report-container">
+            <div class="report-header">
+                <input type="text" placeholder="Search students..." id="search-input">
+                <select id="date-filter">
+                    <option>Today</option>
+                    <option>This Week</option>
+                    <option>This Month</option>
+                </select>
+                <button class="btn-export">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+            <div class="table-container">
+                <table id="attendance-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Roll No</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="script.js"></script>
+</html>
